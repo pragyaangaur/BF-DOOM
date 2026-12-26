@@ -310,9 +310,7 @@ u8 in(void); void out(u8 c);
 static void out(u8 c) { putchar_unlocked(c); }
 static u8 in(void) { fflush(stdout); int c = getchar_unlocked(); if (c == EOF) exit(0); return c; }
 #endif
-#if defined(__wasm__)
-static u8 *tape(long lo, long hi) { return (u8 *)(__builtin_wasm_memory_grow(0, (hi - lo + 65535) / 65536) * 65536) - lo; }
-#elif defined(_WIN32)
+#ifdef _WIN32
 #include <windows.h>
 static u8 *tape(long lo, long hi) { return (u8 *)VirtualAlloc(0, hi - lo, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE) - lo; }
 #else

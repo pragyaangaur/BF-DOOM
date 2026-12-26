@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build everything. Needs a Mac with Homebrew llvm, lld, mingw-w64 and binaryen. If you give it a WAD, the WAD goes into the app, the zips and the web folder.
+# Build everything. Needs a Mac with Homebrew llvm, lld and mingw-w64. If you give it a WAD, the WAD goes into the Mac app and the Windows program.
 # Usage: ./build.sh [path/to/doom1.wad]
 set -e
 cd "$(dirname "$0")"; mkdir -p build/out
@@ -29,12 +29,11 @@ cat > "$A/Contents/Info.plist" <<'P'
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>BF DOOM</string><key>CFBundleIdentifier</key><string>dev.pragyaangaur.bfdoom</string>
 <key>CFBundleName</key><string>BF DOOM</string><key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>1.2.0</string><key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>1.3.0</string><key>CFBundleVersion</key><string>1</string>
 <key>LSMinimumSystemVersion</key><string>12.0</string><key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 P
 codesign --force --sign - "$A/Contents/Resources/doom"; codesign --force --sign - "$A"
 ( cd build; rm -f BF-DOOM-mac.zip doom.bf.zip; ditto -c -k --keepParent "BF DOOM.app" BF-DOOM-mac.zip )
-tools/build_hosts.sh
-( cd build; rm -f BF-DOOM-windows.zip; cp ../guest/LICENSE LICENSE.txt; zip -qj BF-DOOM-windows.zip BF-DOOM.exe LICENSE.txt ../tools/DOOM1-WAD.txt $(ls doom1.wad 2>/dev/null) )
-ls -l build/doom.bf build/*.zip
+tools/build_windows.sh
+ls -l build/doom.bf build/BF-DOOM-mac.zip build/BF-DOOM.exe

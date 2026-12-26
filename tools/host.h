@@ -1,6 +1,6 @@
-/* The part of a host that is the same on Windows and in the browser. It feeds
+/* The part of the Windows player that talks to the Brainfuck program. It feeds
    the WAD to the Brainfuck program and reads the frames that come back.
-   A host supplies wad, wad_size and next_frame, which shows px with pal and
+   The player supplies wad, wad_size and next_frame, which shows px with pal and
    then fills reply and reply_n. */
 #include <stdint.h>
 #include "layout.h"
