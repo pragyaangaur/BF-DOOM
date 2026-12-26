@@ -48,7 +48,7 @@ int WINAPI wWinMain(HINSTANCE h, HINSTANCE p, LPWSTR cmd, int show) {
     if (getenv("BF_LOG")) dump = fopen(getenv("BF_LOG"), "w");
     int ok = argc > 1 && take(argv[1]);
     if (!ok) { GetModuleFileName(0, path, MAX_PATH - 12); slash = wcsrchr(path, '\\'); wcscpy(slash ? slash + 1 : path, L"doom1.wad"); ok = take(path); }
-    if (!ok) MessageBox(0, L"This is the data file from the free shareware version of Doom, and it is not included. Choose it in the next window.\n\nTo skip this step next time, put doom1.wad in the same folder as BF-DOOM.exe.", L"BF DOOM needs doom1.wad", MB_OK);
+    if (!ok) MessageBox(0, L"This is the data file from the free shareware version of Doom. It should be in the same folder as BF-DOOM.exe. If it is missing, choose it in the next window.", L"BF DOOM needs doom1.wad", MB_OK);
     while (!ok) { path[0] = 0; OPENFILENAME o = {sizeof o}; o.lpstrFilter = L"Doom data (*.wad)\0*.wad\0All files\0*.*\0"; o.lpstrFile = path; o.nMaxFile = MAX_PATH; o.Flags = OFN_FILEMUSTEXIST | OFN_NOCHANGEDIR;
         if (!GetOpenFileName(&o)) return 0; ok = take(path); if (!ok) MessageBox(0, L"Choose a Doom IWAD of at most 8 MB. The shareware doom1.wad is about 4 MB.", L"That file does not work", MB_OK); }
     WNDCLASS c = {0}; c.lpfnWndProc = proc; c.hInstance = h; c.lpszClassName = L"bfdoom"; c.hCursor = LoadCursor(0, IDC_ARROW); RegisterClass(&c);

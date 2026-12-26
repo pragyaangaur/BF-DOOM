@@ -1,0 +1,1 @@
+doom1.wad is the data file from the shareware version of Doom 1.9. It is included here unmodified. It is copyright id Software and is not covered by the GNU GPL, which applies to the program only. This project is not connected with id Software.

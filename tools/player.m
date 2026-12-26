@@ -54,14 +54,18 @@ static BOOL take(NSString *path) {
     NSData *d = path ? [NSData dataWithContentsOfFile:path] : nil;
     if (d.length < 12 || memcmp(d.bytes, "IWAD", 4) || d.length > 8 << 20) return NO;
     wad = d; [NSUserDefaults.standardUserDefaults setObject:path forKey:@"wad"]; return YES; }
+static BOOL bundled(void) { NSString *p = [NSBundle.mainBundle pathForResource:@"doom1" ofType:@"wad"]; NSData *d = p ? [NSData dataWithContentsOfFile:p] : nil; if (d.length < 12) return NO; wad = d; return YES; }
 @interface Del : NSObject <NSApplicationDelegate> @end
 @implementation Del
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)a { return YES; }
-- (void)other:(id)s { [NSUserDefaults.standardUserDefaults removeObjectForKey:@"wad"]; alert(@"Game file forgotten", @"BF DOOM will ask for a new one the next time you open it."); }
+- (void)included:(id)s { [NSUserDefaults.standardUserDefaults removeObjectForKey:@"wad"]; alert(@"Done", @"BF DOOM will use the included game file the next time you open it."); }
+- (void)other:(id)s { NSOpenPanel *p = [NSOpenPanel openPanel]; p.message = @"Choose a Doom IWAD of at most 8 MB"; if ([p runModal] != NSModalResponseOK) return;
+    if (take(p.URL.path)) alert(@"Done", @"BF DOOM will use this file the next time you open it."); else alert(@"That file does not work", @"Choose a Doom IWAD of at most 8 MB."); }
 - (void)applicationDidFinishLaunching:(NSNotification *)n {
     [NSApp activateIgnoringOtherApps:YES]; NSArray *args = NSProcessInfo.processInfo.arguments;
     BOOL ok = args.count > 1 && take(args[1]); if (!ok) ok = take([NSUserDefaults.standardUserDefaults stringForKey:@"wad"]);
-    if (!ok) alert(@"BF DOOM needs doom1.wad", @"This is the data file from the free shareware version of Doom, and it is not included. Choose it in the next window. You only need to do this once.");
+    if (!ok) ok = bundled();
+    if (!ok) alert(@"BF DOOM needs doom1.wad", @"This is the data file from the free shareware version of Doom. Choose it in the next window. You only need to do this once.");
     while (!ok) { NSOpenPanel *p = [NSOpenPanel openPanel]; p.message = @"Choose doom1.wad"; if ([p runModal] != NSModalResponseOK) exit(0);
         ok = take(p.URL.path); if (!ok) alert(@"That file does not work", @"Choose a Doom IWAD of at most 8 MB. The shareware doom1.wad is about 4 MB."); }
     NSString *prog = [NSBundle.mainBundle pathForResource:@"doom" ofType:nil]; if (!prog) prog = [[NSBundle.mainBundle.executablePath stringByDeletingLastPathComponent] stringByAppendingPathComponent:@"doom"];
@@ -74,5 +78,5 @@ static BOOL take(NSString *path) {
 @end
 int main(void) {
     signal(SIGPIPE, SIG_IGN); NSApplication *app = NSApplication.sharedApplication; app.activationPolicy = NSApplicationActivationPolicyRegular; static Del *d; d = [Del new]; app.delegate = d;
-    NSMenu *bar = [NSMenu new], *m = [NSMenu new]; NSMenuItem *it = [NSMenuItem new]; [bar addItem:it]; [m addItemWithTitle:@"Forget Game File" action:@selector(other:) keyEquivalent:@""].target = d; [m addItemWithTitle:@"Quit" action:@selector(terminate:) keyEquivalent:@"q"]; it.submenu = m; app.mainMenu = bar;
+    NSMenu *bar = [NSMenu new], *m = [NSMenu new]; NSMenuItem *it = [NSMenuItem new]; [bar addItem:it]; [m addItemWithTitle:@"Use Another Game File…" action:@selector(other:) keyEquivalent:@""].target = d; [m addItemWithTitle:@"Use Included Game File" action:@selector(included:) keyEquivalent:@""].target = d; [m addItemWithTitle:@"Quit" action:@selector(terminate:) keyEquivalent:@"q"]; it.submenu = m; app.mainMenu = bar;
     [app run]; }

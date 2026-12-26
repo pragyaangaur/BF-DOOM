@@ -3,12 +3,12 @@
 body{margin:0;min-height:100vh;background:#0d1210;color:#cfe8d6;font:17px/1.6 ui-monospace,Menlo,Consolas,monospace;display:grid;place-items:center}
 main{width:min(960px,94vw)}h1{font-size:44px;letter-spacing:.08em;margin:0;color:#5df2a0}a{color:#5df2a0}
 #drop{border:2px dashed #3c6b50;padding:32px;margin:24px 0;text-align:center}#drop.on{background:#16241c}
-button{font:inherit;background:#5df2a0;color:#0d1210;border:0;padding:10px 22px;cursor:pointer}canvas{width:100%;aspect-ratio:4/3;image-rendering:pixelated;display:none;background:#000}#say{color:#ffb454}
+button{font:inherit;background:#5df2a0;color:#0d1210;border:0;padding:10px 22px;cursor:pointer}#go{font-size:28px;padding:14px 56px}.link{background:none;color:#5df2a0;padding:0;text-decoration:underline}.small{font-size:14px;color:#7f9a88}canvas{width:100%;aspect-ratio:4/3;image-rendering:pixelated;display:none;background:#000}#say{color:#ffb454}
 </style>
 <main><section id="intro"><h1>BF DOOM</h1><p>The Doom engine, running inside a Brainfuck program, running in your browser.</p>
-<div id="drop"><p>Choose or drop <b>doom1.wad</b>, the data file from the free shareware version of Doom. It stays on your computer.</p><button id="pick">Choose doom1.wad</button><input id="file" type="file" hidden><p id="say"></p></div>
-<p>Arrow keys or W and S move and turn. A and D strafe. F or Control fires. Space or E opens doors. Shift runs. Escape opens the menu. You need a keyboard.</p>
-<p><a href="https://github.com/pragyaangaur/BF-DOOM">How it works, and where to get the file</a></p></section>
+<div id="drop"><button id="go">Play</button><p id="say"></p></div>
+<p>Arrow keys or W and S move and turn. A and D strafe. F or Control fires. Space or E opens doors. Shift runs. Escape opens the menu. You need a keyboard. There is no sound, and saved games are lost when you close the page.</p>
+<p><a href="https://github.com/pragyaangaur/BF-DOOM">How it works</a>. You can also <button id="pick" class="link">use your own Doom IWAD</button> of at most 8 MB. It stays on your computer.</p><input id="file" type="file" hidden><p class="small">The game data is the unmodified shareware file from Doom 1.9, copyright id Software. This project is not connected with id Software.</p></section>
 <canvas id="c" width="320" height="200"></canvas><p id="stat"></p></main>
 <script type="module">
 import { start } from './bfdoom.js';
@@ -34,6 +34,7 @@ async function play(wad) {
   });
 }
 const read = async f => f && play(new Uint8Array(await f.arrayBuffer()));
+$('go').onclick = async () => { $('go').disabled = true; $('say').textContent = 'Loading...'; try { const r = await fetch('doom1.wad'); if (!r.ok) throw 0; await play(new Uint8Array(await r.arrayBuffer())); } catch { $('go').disabled = false; $('say').textContent = 'The game did not load. Reload the page and try again.'; } };
 $('pick').onclick = () => $('file').click(); $('file').onchange = e => read(e.target.files[0]);
 addEventListener('dragover', e => { e.preventDefault(); $('drop').className = 'on'; }); addEventListener('drop', e => { e.preventDefault(); $('drop').className = ''; read(e.dataTransfer.files[0]); });
 </script></html>
