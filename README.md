@@ -2,38 +2,36 @@
 
 ![The name BF DOOM, spelled with commands from doom.bf](docs/banner.png)
 
-This is the real Doom engine running inside a Brainfuck program. [`doom.bf`](doom.bf) has 48,917,039 commands and uses only the eight standard ones. It holds a 32-bit CPU written in Brainfuck and the compiled engine. All the game logic and all the drawing happen on the Brainfuck tape.
+This is the real Doom engine running inside a Brainfuck program. [`doom.bf`](doom.bf) has 48,937,010 commands and uses only the eight standard ones. It holds a 32-bit CPU written in Brainfuck and the compiled engine. All the game logic and all the drawing happen on the Brainfuck tape.
 
 It draws about 214 frames per second on an Apple M4 when it goes through the optimising compiler made for this project. The original game runs at 35.
 
 ## Play it
 
-Everything you need is in the download, including the game data from the free shareware version of Doom 1.9. That is the first episode, with nine levels.
+There is one file to download, and the game is inside it.
 
-**Mac** (macOS 12 or later, Apple silicon or Intel)
+| | Download | First time only |
+| --- | --- | --- |
+| **Mac** | [BF-DOOM-mac.zip](https://github.com/pragyaangaur/BF-DOOM/releases/latest/download/BF-DOOM-mac.zip) | Open the zip, then open BF DOOM. When macOS blocks it, go to System Settings, then Privacy & Security, and press Open Anyway. |
+| **Windows** | [BF-DOOM.exe](https://github.com/pragyaangaur/BF-DOOM/releases/latest/download/BF-DOOM.exe) | Open it. If Windows shows a warning, press More info and then Run anyway. |
 
-1. Download [BF-DOOM-mac.zip](https://github.com/pragyaangaur/BF-DOOM/releases/latest/download/BF-DOOM-mac.zip) and open it to unpack the app.
-2. Open BF DOOM.
-3. macOS blocks the app the first time, because it is not notarised by Apple. Open System Settings, go to Privacy & Security, and press Open Anyway next to BF DOOM.
+The warnings appear because the programs are not signed with a paid certificate. You need macOS 12 or later, or 64-bit Windows.
 
-**Windows** (64-bit)
+Click the picture to use the mouse, and press Escape to get the pointer back.
 
-1. Download [BF-DOOM-windows.zip](https://github.com/pragyaangaur/BF-DOOM/releases/latest/download/BF-DOOM-windows.zip) and unpack the whole zip into a folder.
-2. Open `BF-DOOM.exe`.
-3. The program is not signed, so Windows may show a warning. Press More info and then Run anyway.
-
-The Windows version was tested with Wine on a Mac. It has not been tried on a real Windows PC yet, so please open an issue if something goes wrong.
-
-| Key | Action |
+| Control | Action |
 | --- | --- |
-| Arrow keys, or W and S | Move and turn |
-| A and D | Strafe |
-| F or Control | Fire |
-| Space or E | Open doors and press switches |
+| W, A, S, D | Move |
+| Mouse, or the left and right arrow keys | Turn |
+| Left click, F or Control | Fire |
+| Right click, Space or E | Open doors and press switches |
 | Shift | Run |
 | 1 to 7 | Change weapon |
 | Tab | Map |
-| Escape | Menu |
+| Escape | Menu, and free the mouse |
+| Arrow keys and Enter | Choose in the menu |
+
+This is the shareware version of Doom 1.9, which has the first episode with nine levels. The Windows version was tested with Wine on a Mac and has not been tried on a real Windows PC yet, so please open an issue if something goes wrong.
 
 There is no sound. Saved games last until you close the window.
 
@@ -49,14 +47,14 @@ Brainfuck can only move one cell at a time, so reading memory means walking ther
 
 ## Run the Brainfuck yourself
 
-`doom.bf` needs 8-bit cells that wrap around and a tape of about 52 million cells. It reads the game data as input, then the elapsed time and the key presses after each frame. An ordinary interpreter would be far too slow, so use the compiler on the [`toolchain`](https://github.com/pragyaangaur/BF-DOOM/tree/toolchain) branch. It turns any Brainfuck program into C.
+`doom.bf` needs 8-bit cells that wrap around and a tape of about 52 million cells. It reads the game data as input, then the elapsed time and the key presses and mouse movement after each frame. An ordinary interpreter would be far too slow, so use the compiler on the [`toolchain`](https://github.com/pragyaangaur/BF-DOOM/tree/toolchain) branch. It turns any Brainfuck program into C.
 
 ```bash
 git clone --branch toolchain https://github.com/pragyaangaur/BF-DOOM.git
 ```
 
 ```bash
-cd BF-DOOM && brew install llvm lld mingw-w64 binaryen && ./build.sh path/to/doom1.wad
+cd BF-DOOM && brew install llvm lld mingw-w64 && ./build.sh path/to/doom1.wad
 ```
 
 ## What is in this repository
