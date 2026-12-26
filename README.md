@@ -7,7 +7,7 @@ It draws about 214 frames per second on an Apple M4 when it goes through the opt
 ## Play it on a Mac
 
 1. Download [BF-DOOM-mac.zip](https://github.com/pragyaangaur/BF-DOOM/releases/latest/download/BF-DOOM-mac.zip) and open it to unpack the app. It is under 1 MB and runs on Apple silicon and Intel Macs with macOS 12 or later.
-2. Get `doom1.wad`, the data file from the free shareware version of Doom. The [Doom Wiki page](https://doomwiki.org/wiki/DOOM1.WAD) explains what it is and where it comes from. If you already have a copy of the shareware game, the file is in its folder.
+2. Get `doom1.wad`, the data file from the free shareware version of Doom. The Doom Wiki has a page about [the file](https://doomwiki.org/wiki/DOOM1.WAD) and a guide on [how to get Doom](https://doomwiki.org/wiki/How_to_download_and_run_Doom). If you already have a copy of the shareware game, the file is in its folder.
 3. Open BF DOOM and choose `doom1.wad` when it asks. It remembers the file for next time.
 
 The app is not notarised by Apple, so macOS will block it the first time. Open System Settings, go to Privacy & Security, and press Open Anyway next to BF DOOM.
