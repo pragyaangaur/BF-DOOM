@@ -1,6 +1,6 @@
 """Run a Doom build that speaks the port protocol and hash its frames.
 Usage: run_native.py FRAMES DT PNG_PREFIX [play SEED] -- COMMAND...
-With play, it starts a new game and then holds random keys."""
+With play, it starts a new game and then holds random keys and moves the mouse."""
 import random
 import sys, subprocess, hashlib, zlib, struct, time
 n, dt, prefix = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
@@ -15,6 +15,8 @@ KEYS = [0xac, 0xae, 0xad, 0xad, 0xad, 0xaf, 0xa3, 0xa3, 0xa2, 0xb6, 0xa0, 0xa1]
 def events(i):
     if not rng: return []
     if i < 60: return [(1 - i % 2, 27 if i // 10 == 1 else 13)] if i % 10 < 2 and 10 <= i < 50 else []
+    if rng.random() < .3: return [(2, rng.randrange(256))]
+    if rng.random() < .05: return [(3, rng.choice([0, 1]))]
     if rng.random() > .15: return []
     k = rng.choice(KEYS); down = k not in held; (held.add if down else held.discard)(k); return [(int(down), k)]
 p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE)

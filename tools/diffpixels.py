@@ -12,6 +12,8 @@ def frames(cmd):
         yield p.stdout.read(64000)
         e = []
         if rng and k < 60: e = [(1 - k % 2, 27 if k // 10 == 1 else 13)] if k % 10 < 2 and 10 <= k < 50 else []
+        elif rng and rng.random() < .3: e = [(2, rng.randrange(256))]
+        elif rng and rng.random() < .05: e = [(3, rng.choice([0, 1]))]
         elif rng and rng.random() <= .15:
             c = rng.choice(KEYS); d = c not in held; (held.add if d else held.discard)(c); e = [(int(d), c)]
         p.stdin.write(bytes([29, 0, len(e)] + [x for q in e for x in q])); p.stdin.flush(); k += 1
