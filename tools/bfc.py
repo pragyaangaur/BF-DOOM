@@ -11,7 +11,7 @@ head moves by count * stride. Quiet cells then become C variables, and the
 other lanes become ordinary arrays. Lanes start out quiet, and any lane that
 breaks the rule is demoted and the analysis starts again. If the head's
 position cannot be followed, the compiler uses a plain translation instead."""
-import re, sys
+import os, re, sys
 from math import gcd
 sys.setrecursionlimit(100000)
 
@@ -293,14 +293,32 @@ class Compiler:
                 w('}\n')
             else: w(f'while({x[1]}){{\n'); self.text(x[2], w); w('}\n')
 
-HEAD = '''#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <sys/mman.h>
+HEAD = '''#include <string.h>
 typedef unsigned char u8;
+#ifdef BF_HOST   /* A host program supplies the input and output and calls bf_main. */
+u8 in(void); void out(u8 c);
+#define main bf_main
+#define finish()
+#else
+#include <stdio.h>
+#include <stdlib.h>
+#ifdef _WIN32
+#define getchar_unlocked getchar
+#define putchar_unlocked putchar
+#endif
+#define finish() fflush(stdout)
 static void out(u8 c) { putchar_unlocked(c); }
-static u8 in(void) { fflush(stdout); int c = getchar_unlocked(); if (c == EOF) { fflush(stdout); exit(0); } return c; }
-static u8 *tape(long lo, long hi) { u8 *p = mmap(0, hi - lo, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0); if (p == MAP_FAILED) exit(2); return p - lo; }
+static u8 in(void) { fflush(stdout); int c = getchar_unlocked(); if (c == EOF) exit(0); return c; }
+#endif
+#if defined(__wasm__)
+static u8 *tape(long lo, long hi) { return (u8 *)(__builtin_wasm_memory_grow(0, (hi - lo + 65535) / 65536) * 65536) - lo; }
+#elif defined(_WIN32)
+#include <windows.h>
+static u8 *tape(long lo, long hi) { return (u8 *)VirtualAlloc(0, hi - lo, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE) - lo; }
+#else
+#include <sys/mman.h>
+static u8 *tape(long lo, long hi) { u8 *p = mmap(0, hi - lo, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE | MAP_NORESERVE, -1, 0); if (p == MAP_FAILED) __builtin_trap(); return p - lo; }
+#endif
 '''
 def blob(f, path, n, cells):
     """Store starting cell values in a side file that the C program includes."""
@@ -308,7 +326,7 @@ def blob(f, path, n, cells):
     for k, v in cells.items(): b[k - lo] = v
     name = f'{path}.{n}'
     with open(name, 'wb') as g: g.write(b)
-    f.write(f'__asm__(".const_data\\n.globl _b{n}\\n_b{n}: .incbin \\"{name}\\"\\n.text");\nextern const u8 b{n}[];\n')
+    f.write(f'static const u8 b{n}[] = {{\n#embed "{os.path.basename(name)}"\n}};\n')
     return f'memcpy(m{n} + ({lo}L), b{n}, {hi - lo});\n'
 def plain(ast, f, path, start, init):
     """The simple translation, which is correct for every program."""
@@ -332,7 +350,7 @@ def plain(ast, f, path, start, init):
                 else: sync(); w('while(*p){\n'); go(op[1]); w('}\n')
         sync()
     w(HEAD); load = blob(f, path, 0, init) if init else ''
-    w('int main(void) {\nu8 *m0 = tape(-(1L<<20), 1L<<30);\n' + load + f'u8 *p = m0 + {start};\n'); go(ast); w('fflush(stdout); return 0; }\n')
+    w('int main(void) {\nu8 *m0 = tape(-(1L<<20), 1L<<30);\n' + load + f'u8 *p = m0 + {start};\n'); go(ast); w('finish(); return 0; }\n')
 def translate(src, f, path, only_plain):
     start, init, rest = prefix(src.replace('\n', '')); ast = parse(rest)
     if not only_plain:
@@ -348,7 +366,7 @@ def translate(src, f, path, only_plain):
             for n in sorted(c.loud): f.write(f'u8 *restrict m{n} = tape({c.lo - 4096}L, {c.hi + 4096}L);\n')
             f.writelines(loads); names = sorted(c.var(a) for a in list(c.vars))
             if names: f.write('u8 ' + ','.join(n + '=0' for n in names) + ';\n')
-            c.text(c.out, f.write); f.write('fflush(stdout); return 0; }\n')
+            c.text(c.out, f.write); f.write('finish(); return 0; }\n')
             print(f'lanes {S}, memory lanes {sorted(c.loud)}, {c.n} symbols', file=sys.stderr); return
         except GiveUp as e: print('plain translation:', e, file=sys.stderr); f.seek(0); f.truncate()
     plain(ast, f, path, start, init)
