@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>BF DOOM</title>
+<style>
+body{margin:0;min-height:100vh;background:#0d1210;color:#cfe8d6;font:17px/1.6 ui-monospace,Menlo,Consolas,monospace;display:grid;place-items:center}
+main{width:min(960px,94vw)}h1{font-size:44px;letter-spacing:.08em;margin:0;color:#5df2a0}a{color:#5df2a0}
+#drop{border:2px dashed #3c6b50;padding:32px;margin:24px 0;text-align:center}#drop.on{background:#16241c}
+button{font:inherit;background:#5df2a0;color:#0d1210;border:0;padding:10px 22px;cursor:pointer}canvas{width:100%;aspect-ratio:4/3;image-rendering:pixelated;display:none;background:#000}#say{color:#ffb454}
+</style>
+<main><section id="intro"><h1>BF DOOM</h1><p>The Doom engine, running inside a Brainfuck program, running in your browser.</p>
+<div id="drop"><p>Choose or drop <b>doom1.wad</b>, the data file from the free shareware version of Doom. It stays on your computer.</p><button id="pick">Choose doom1.wad</button><input id="file" type="file" hidden><p id="say"></p></div>
+<p>Arrow keys or W and S move and turn. A and D strafe. F or Control fires. Space or E opens doors. Shift runs. Escape opens the menu. You need a keyboard.</p>
+<p><a href="https://github.com/pragyaangaur/BF-DOOM">How it works, and where to get the file</a></p></section>
+<canvas id="c" width="320" height="200"></canvas><p id="stat"></p></main>
+<script type="module">
+import { start } from './bfdoom.js';
+const $ = id => document.getElementById(id), module = WebAssembly.compileStreaming(fetch('doom.wasm'));
+const MAP = { ArrowLeft: 0xac, ArrowRight: 0xae, ArrowUp: 0xad, KeyW: 0xad, ArrowDown: 0xaf, KeyS: 0xaf, KeyA: 0xa0, KeyD: 0xa1, Space: 0xa2, KeyE: 0xa2, KeyF: 0xa3, ControlLeft: 0xa3, ControlRight: 0xa3, ShiftLeft: 0xb6, ShiftRight: 0xb6, Escape: 27, Enter: 13, Tab: 9, Backspace: 127 };
+let events = [], playing = false;
+const key = (e, down) => { if (!playing || e.metaKey) return; const k = MAP[e.code] || (/^(Key|Digit)/.test(e.code) ? e.code.slice(-1).toLowerCase().charCodeAt(0) : 0); if (k) { e.preventDefault(); if (!e.repeat) events.push([down, k]); } };
+addEventListener('keydown', e => key(e, 1)); addEventListener('keyup', e => key(e, 0));
+async function play(wad) {
+  if (playing) return;
+  if (wad.length < 12 || wad.length > 8 << 20 || String.fromCharCode(...wad.subarray(0, 4)) !== 'IWAD') { $('say').textContent = 'That file does not work. Choose a Doom IWAD of at most 8 MB.'; return; }
+  playing = true; $('intro').style.display = 'none'; $('c').style.display = 'block';
+  const g = $('c').getContext('2d'), img = g.createImageData(320, 200), p = new Uint32Array(img.data.buffer);
+  let due = performance.now(), last = due, from = due, busy = 0, n = 0;
+  await start(await module, wad, async (px, pal) => {
+    let t = performance.now(); busy += t - from;
+    for (let i = 0; i < 64000; i++) { const c = 3 * px[i]; p[i] = 0xff000000 | pal[c + 2] << 16 | pal[c + 1] << 8 | pal[c]; }
+    g.putImageData(img, 0, 0);
+    if (++n % 35 === 0) { $('stat').textContent = `${(busy / 35).toFixed(1)} ms of Brainfuck per frame`; busy = 0; }
+    due = Math.max(due + 1000 / 35, t); await new Promise(r => setTimeout(r, due - t));
+    from = performance.now(); const dt = Math.min(1000, Math.floor(from - last)); last += Math.floor(from - last);
+    const e = events; events = []; return [dt, e];
+  });
+}
+const read = async f => f && play(new Uint8Array(await f.arrayBuffer()));
+$('pick').onclick = () => $('file').click(); $('file').onchange = e => read(e.target.files[0]);
+addEventListener('dragover', e => { e.preventDefault(); $('drop').className = 'on'; }); addEventListener('drop', e => { e.preventDefault(); $('drop').className = ''; read(e.dataTransfer.files[0]); });
+</script></html>

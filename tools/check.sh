@@ -12,3 +12,5 @@ for t in demo play1 play2 play3; do
   n=$(wc -l < $O/b${t}_hashes.txt)
   cmp $O/r${t}_hashes.txt $O/b${t}_hashes.txt && echo "$t: $n frames match the reference VM, $(paste $O/n${t}_hashes.txt $O/b${t}_hashes.txt | awk '$1!=$2' | wc -l) differ from native, $(sort -u $O/b${t}_hashes.txt | wc -l) distinct"
 done
+
+node --no-warnings tools/web_test.mjs
