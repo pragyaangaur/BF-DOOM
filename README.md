@@ -1,10 +1,10 @@
 # BF DOOM toolchain
 
-This branch holds everything that makes [`doom.bf`](https://github.com/pragyaangaur/BF-DOOM): the Doom source, the CPU generator, the Brainfuck compiler, the Mac player and the tests. If you only want to play, use the steps on the [main page](https://github.com/pragyaangaur/BF-DOOM).
+This branch holds everything that makes [`doom.bf`](https://github.com/pragyaangaur/BF-DOOM): the Doom source, the CPU generator, the Brainfuck compiler, the Mac and Windows players, a browser host and the tests. If you only want to play, use the steps on the [main page](https://github.com/pragyaangaur/BF-DOOM).
 
 ## Build
 
-You need a Mac, Homebrew `llvm` and `lld`, and a shareware `doom1.wad` for the checks.
+You need a Mac, Homebrew `llvm`, `lld`, `mingw-w64` and `binaryen`, and a shareware `doom1.wad` for the checks.
 
 ```bash
 ./build.sh path/to/doom1.wad
@@ -14,7 +14,7 @@ You need a Mac, Homebrew `llvm` and `lld`, and a shareware `doom1.wad` for the c
 tools/check.sh
 ```
 
-The app is written to `build/BF DOOM.app`.
+The app is written to `build/BF DOOM.app`, the Windows program to `build/BF-DOOM.exe` and the browser version to `build/web/`. `tools/pictures.py` draws the pictures in the README of the main branch and needs Pillow and NumPy.
 
 ## How it works
 
@@ -34,6 +34,7 @@ The program assumes 8-bit cells that wrap around and a tape of about 52 million 
 - Every instruction except `IN` and `HALT` is run on random values and compared with a reference model in C. This is done with the optimised build, the plain translation and a separate ordinary interpreter (`tools/bfi.c`).
 - 7,500 frames of Doom are compared with the reference model: 3,000 frames of the title loop and demos, and three games with random key presses. All of them match exactly.
 - The same frames are compared with a normal 64-bit build of Doom. 7,488 match exactly, and 12 differ by one pixel each. Doom sometimes reads one byte past the end of a wall texture, and that byte depends on the memory layout. When the textures were padded with zeros in both builds, all 7,500 frames matched.
+- 1,500 frames of the WebAssembly build are compared with the same hashes, and all of them match. The Windows program was run under Wine and checked by eye.
 
 ## Limits
 
