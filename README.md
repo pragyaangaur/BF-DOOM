@@ -8,18 +8,18 @@ It draws about 214 frames per second on an Apple M4 when it goes through the opt
 
 ## Play it
 
-The download does not include the game data, because that belongs to id Software. You add one file, `doom1.wad`, from the free shareware version of Doom. The Doom Wiki has a page about [the file](https://doomwiki.org/wiki/DOOM1.WAD) and a guide on [how to get Doom](https://doomwiki.org/wiki/How_to_download_and_run_Doom). If you already have a copy of the shareware game, the file is in its folder.
+Everything you need is in the download, including the game data from the free shareware version of Doom 1.9. That is the first episode, with nine levels.
 
 **Mac** (macOS 12 or later, Apple silicon or Intel)
 
 1. Download [BF-DOOM-mac.zip](https://github.com/pragyaangaur/BF-DOOM/releases/latest/download/BF-DOOM-mac.zip) and open it to unpack the app.
-2. Open BF DOOM and choose `doom1.wad` when it asks. It remembers the file for next time.
+2. Open BF DOOM.
 3. macOS blocks the app the first time, because it is not notarised by Apple. Open System Settings, go to Privacy & Security, and press Open Anyway next to BF DOOM.
 
 **Windows** (64-bit)
 
-1. Download [BF-DOOM-windows.zip](https://github.com/pragyaangaur/BF-DOOM/releases/latest/download/BF-DOOM-windows.zip) and unpack it.
-2. Put `doom1.wad` in the same folder as `BF-DOOM.exe`, or choose it when the program asks.
+1. Download [BF-DOOM-windows.zip](https://github.com/pragyaangaur/BF-DOOM/releases/latest/download/BF-DOOM-windows.zip) and unpack the whole zip into a folder.
+2. Open `BF-DOOM.exe`.
 3. The program is not signed, so Windows may show a warning. Press More info and then Run anyway.
 
 The Windows version was tested with Wine on a Mac. It has not been tried on a real Windows PC yet, so please open an issue if something goes wrong.
@@ -75,4 +75,4 @@ A [post from August 2025](https://dev.to/ahineya/i-made-a-professional-grade-bra
 
 ## Licence
 
-BF DOOM is under the GNU GPL version 2, like the Doom source it is built from. The matching source is on the `toolchain` branch. Doom and its game data belong to id Software, and no game data is included here. This project is not connected with id Software.
+BF DOOM is under the GNU GPL version 2, like the Doom source it is built from. The matching source is on the `toolchain` branch. The releases also contain `doom1.wad`, the shareware data file of Doom 1.9. It is unmodified, it is copyright id Software, and the GPL does not cover it. It is not stored in this repository. Doom belongs to id Software. This project is not connected with id Software.
